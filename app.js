@@ -163,7 +163,7 @@ async function coach(minutes, feeling) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ feeling, allowed: movesFor() }),
-      signal: AbortSignal.timeout(9000)
+      signal: AbortSignal.timeout(28000)
     });
     if (!res.ok) throw new Error();
     const plan = await res.json();
