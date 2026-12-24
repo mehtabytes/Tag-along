@@ -163,7 +163,7 @@ async function coach(minutes, feeling) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ feeling, allowed: movesFor() }),
-      signal: AbortSignal.timeout(28000)
+      signal: AbortSignal.timeout(9000)
     });
     if (!res.ok) throw new Error();
     const plan = await res.json();
@@ -171,6 +171,44 @@ async function coach(minutes, feeling) {
   } catch {
     workout(minutes, null, null, 'AI is unavailable, so here is your usual plan.');
   }
+}
+
+// Stick figure points (x y): head, neck, hip, knee, foot, knee, foot, elbow, hand, elbow, hand
+const STAND = '50 18 50 28 50 55 44 73 42 92 56 73 58 92 40 42 38 55 60 42 62 55';
+const SQUAT = '55 36 52 46 38 68 60 72 56 92 62 72 60 92 65 56 78 52 67 56 80 52';
+const SIDE = '50 18 50 28 50 55 50 73 50 92 52 73 52 92 50 42 52 55 52 42 54 55';
+const GUIDE = {
+  'March in place': ['Lift one knee, then the other. Swing your arms.', '50 18 50 28 50 55 38 60 40 76 56 73 58 92 40 42 44 30 62 42 66 55', '50 18 50 28 50 55 44 73 42 92 62 60 60 76 38 42 34 55 60 42 56 30'],
+  'High knees (slow)': ['Bring each knee up to hip height, slowly. Stand tall.', '50 18 50 28 50 55 36 54 40 72 56 73 58 92 38 40 46 34 62 42 62 55', '50 18 50 28 50 55 44 73 42 92 64 54 60 72 38 42 38 55 62 40 54 34'],
+  'Step jacks': ['Step one foot out as both arms go up. Return and switch.', STAND, '50 18 50 28 50 55 44 73 42 92 68 70 80 90 32 22 40 8 68 22 60 8'],
+  'Side steps': ['Step to the side, bring the other foot in, then go back.', '36 18 36 28 36 55 30 73 28 92 42 73 44 92 26 42 24 55 46 42 48 55', '64 18 64 28 64 55 58 73 56 92 70 73 72 92 54 42 52 55 74 42 76 55'],
+  'Shadow boxing': ['Punch forward one hand at a time. Keep elbows soft.', '50 18 50 28 50 55 42 73 38 92 58 73 62 92 36 40 46 30 78 30 94 30', '50 18 50 28 50 55 42 73 38 92 58 73 62 92 22 30 6 30 64 40 54 30'],
+  'Arm circles': ['Arms straight out. Draw small, slow circles.', '50 18 50 28 50 55 44 73 42 92 56 73 58 92 34 24 18 18 66 24 82 18', '50 18 50 28 50 55 44 73 42 92 56 73 58 92 34 34 18 40 66 34 82 40'],
+  'Hip circles': ['Hands on hips. Move your hips in a slow circle.', '48 18 48 28 40 55 40 73 42 92 56 73 58 92 30 42 42 54 66 42 46 54', '52 18 52 28 60 55 44 73 42 92 60 73 58 92 34 42 54 54 70 42 66 54'],
+  'Chair squats': ['Sit back towards a chair, then stand up. Heels down.', SIDE, SQUAT],
+  'Goblet squats': ['Hold one dumbbell at your chest and squat.', '50 18 50 28 50 55 50 73 50 92 52 73 52 92 58 44 60 34 59 44 61 34', '55 36 52 46 38 68 60 72 56 92 62 72 60 92 62 62 64 52 63 62 65 52'],
+  'Calf raises': ['Rise onto your toes, pause, lower slowly.', SIDE, '50 10 50 20 50 47 50 66 50 85 52 66 52 85 50 34 52 47 52 34 54 47'],
+  'Wall push-ups': ['Hands on a wall. Bend your elbows, then push back. Easier: stand closer.', '50 20 48 30 36 55 30 73 24 92 32 73 26 92 62 34 78 30 63 36 78 32', '66 24 62 33 44 57 34 74 24 92 36 74 26 92 58 48 78 30 60 50 78 32'],
+  'Glute bridges': ['Lie on your back, knees bent. Lift your hips, then lower.', '12 84 22 88 52 88 68 70 76 90 70 70 78 90 34 90 46 90 34 92 46 92', '12 84 22 86 50 66 70 64 76 90 72 64 78 90 34 90 46 90 34 92 46 92'],
+  'Knee plank': ['Forearms and knees down. Body straight, keep breathing.', '18 56 28 64 56 74 72 88 88 74 74 88 90 74 28 90 14 90 30 90 16 90', '18 54 28 62 56 72 72 88 88 74 74 88 90 74 28 90 14 90 30 90 16 90'],
+  'Cat-cow stretch': ['On hands and knees. Round your back, then let it dip.', '20 62 30 54 66 54 68 88 88 88 70 88 90 88 30 72 30 90 32 72 32 90', '18 40 30 52 66 54 68 88 88 88 70 88 90 88 30 72 30 90 32 72 32 90'],
+  'Dumbbell rows': ['Lean forward, back flat. Pull the weights to your ribs.', '72 34 64 40 40 56 46 73 44 92 50 73 48 92 64 56 64 72 66 56 66 72', '72 34 64 40 40 56 46 73 44 92 50 73 48 92 48 34 56 52 50 34 58 52'],
+  'Dumbbell press': ['Start at shoulder height and press up. Do not lock elbows.', '50 18 50 28 50 55 44 73 42 92 56 73 58 92 32 40 34 24 68 40 66 24', '50 18 50 28 50 55 44 73 42 92 56 73 58 92 36 16 40 2 64 16 60 2']
+};
+const figure = pose => {
+  const p = pose.split(' ').map(Number);
+  const at = i => `${p[i * 2]} ${p[i * 2 + 1]}`;
+  // head circle drawn as two arcs, then body, legs and arms
+  return `M${p[0] - 7} ${p[1]}a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M${at(1)}L${at(2)}L${at(3)}L${at(4)}M${at(2)}L${at(5)}L${at(6)}M${at(1)}L${at(7)}L${at(8)}M${at(1)}L${at(9)}L${at(10)}`;
+};
+function showGuide(name, onClose) {
+  const [tip, a, b] = GUIDE[name];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#screen').insertAdjacentHTML('beforeend', `<div class="sheet" role="dialog" aria-label="How to do ${name}">
+    <b>${name}</b><svg viewBox="0 -6 100 104"><path d="${figure(a)}">${still ? '' :
+    `<animate attributeName="d" dur="2s" repeatCount="indefinite" values="${figure(a)};${figure(b)};${figure(a)}"/>`}</path></svg>
+    <p>${tip}</p><button class="main" id="close">Got it</button></div>`);
+  $('#close').onclick = () => { $('.sheet').remove(); onClose(); };
 }
 
 let timer;
@@ -185,10 +223,11 @@ function workout(minutes, friend = null, moves = null, message = '') {
     play();
   };
   const play = () => {
-        const end = Date.now() + 60000;
+        let end = Date.now() + 60000;
     show(`<div class="bars">${Array.from({ length: minutes }, (_, k) => `<i class="${k < i ? 'hit' : ''}"></i>`).join('')}</div>
       ${friend ? `<p class="boost">This set is for ${esc(friend.n)}.</p>` : message ? `<p class="boost">${esc(message)}</p>` : ''}
       <h1>${list[i % list.length]}</h1>
+      <button id="how">▶ How to do it</button>
       <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45" pathLength="100"/></svg>
         <div><span class="big" id="t"></span><p id="phase"></p></div></div>
       <p>Next: ${i + 1 < minutes ? list[(i + 1) % list.length] : 'you’re done'}. Stop if anything hurts.</p>
@@ -204,6 +243,11 @@ function workout(minutes, friend = null, moves = null, message = '') {
     };
     timer = setInterval(tick, 250);
     tick();
+    $('#how').onclick = () => {
+      const left = end - Date.now();
+      clearInterval(timer); // pause while reading
+      showGuide(list[i % list.length], () => { end = Date.now() + left; timer = setInterval(tick, 250); });
+    };
     $('#done').onclick = () => next(true);
     $('#skip').onclick = () => next(false);
     $('#quit').onclick = () => { clearInterval(timer); finish(done, friend); };
