@@ -47,3 +47,10 @@ nav button{flex:1;border:0}
 .confetti{position:fixed;top:-12px;width:8px;height:12px;background:var(--lime);animation:fall 2s ease-in forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.confetti{display:none}#lit{transition:none}}
+nav button.on{background:var(--lime);color:#101800;font-weight:800}
+
+/* keep the main button visible on phones */
+#map{height:24vh;min-height:170px}
+main{gap:12px}
+h1{font-size:1.8rem}
+.ai{display:flex;flex-direction:column;gap:10px;border-color:var(--lime)}
