@@ -151,7 +151,8 @@ function home() {
 
 const movesFor = () => {
   const { goal, db } = state.user;
-  return db ? [...MOVES.db, ...MOVES[goal]] : MOVES[goal];
+  // your goal's moves come first, then the rest, so sessions don't repeat early
+  return [...new Set([...(db ? MOVES.db : []), ...MOVES[goal], ...MOVES.strength, ...MOVES.stamina, ...MOVES.move])];
 };
 
 // Ask the AI to pick from our safe list. Any problem means the normal workout.
