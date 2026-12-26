@@ -57,3 +57,14 @@ h1{font-size:1.8rem}
 .sheet{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(420px,100%);height:62vh;padding:18px 20px;border-radius:24px 24px 0 0;background:#0E1410;border:1px solid var(--line);box-shadow:0 0 0 100vh rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;text-align:center}
 .sheet svg{flex:1;min-height:0}
 .sheet path{fill:none;stroke:var(--lime);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+/* AI waiting screen */
+.think{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center}
+.think h1{animation:rise .6s ease-out;min-height:2.4em}
+.orb{position:relative;width:180px;height:180px;display:grid;place-items:center}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);animation:ripple 2.4s ease-out infinite}
+.orb i:nth-child(2){animation-delay:.8s}.orb i:nth-child(3){animation-delay:1.6s}
+.orb b{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:var(--lime);box-shadow:0 0 50px var(--lime);animation:breathe 1.6s ease-in-out infinite alternate}
+@keyframes ripple{from{transform:scale(.45);opacity:1}to{transform:scale(1.15);opacity:0}}
+@keyframes breathe{to{transform:scale(1.14)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.orb i,.orb b,.think h1{animation:none}.orb i{opacity:.2}}

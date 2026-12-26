@@ -155,10 +155,24 @@ const movesFor = () => {
   return [...new Set([...(db ? MOVES.db : []), ...MOVES[goal], ...MOVES.strength, ...MOVES.stamina, ...MOVES.move])];
 };
 
+// Waiting screen: a glowing orb and changing lines while the AI thinks.
+function showThinking() {
+  const lines = ['Listening to how you feel…', 'Matching moves to your energy…', 'Keeping it kind to your body…', 'Building your climb…', 'Almost ready. Take a slow breath.'];
+  show(`<div class="think" role="status"><div class="orb"><i></i><i></i><i></i><b>✨</b></div>
+    <h1 id="line">${lines[0]}</h1><p>Your AI coach is working out exactly what to do.</p></div>`, false);
+  const el = $('#line');
+  let n = 0;
+  const rotate = setInterval(() => {
+    if (!el.isConnected) return clearInterval(rotate); // screen has changed
+    el.textContent = lines[n = Math.min(n + 1, lines.length - 1)];
+    el.getAnimations().forEach(a => { a.cancel(); a.play(); });
+  }, 2600);
+}
+
 // Ask the AI to pick from our safe list. Any problem means the normal workout.
 async function coach(minutes, feeling) {
   if (!feeling) return workout(minutes);
-  show('<h1>Picking your moves…</h1>', false);
+  showThinking();
   try {
     const res = await fetch('/api/coach', {
       method: 'POST',
